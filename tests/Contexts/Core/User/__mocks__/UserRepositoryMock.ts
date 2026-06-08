@@ -1,49 +1,55 @@
-import { User } from '@Core/User/domain/User'
 import { UserRepository } from '@Core/User/domain/UserRepository'
+import { User } from '@Core/User/domain/User'
 import { Id } from '@Core/User/domain/ValueObjects/Id'
 import { Criteria } from '@Shared/domain/Criteria/Criteria'
 import { Nullable } from '@Shared/domain/Nullable'
-import { mockFn } from '@Tests/Contexts/mockUtils'
+import { mockFn } from '../../../../mockUtils'
 
 export class UserRepositoryMock implements UserRepository {
+  private mockPersist = mockFn()
   private mockFind = mockFn()
   private mockSearch = mockFn()
-  private mockPersist = mockFn()
 
-  private expectedFind: Nullable<User>
-  private expectedSearch: Array<User> = []
-
-  async find (id: Id): Promise<Nullable<User>> {
-    this.mockFind(id)
-    return this.expectedFind
-  }
-
-  returnOnFind (user: Nullable<User>): void {
-    this.expectedFind = user
-  }
-
-  returnOnSearch (user: Array<User>): void {
-    this.expectedSearch = user
-  }
-
-  async search (criteria: Criteria): Promise<Array<User>> {
-    this.mockSearch(criteria)
-    return this.expectedSearch
-  }
+  private user: Nullable<User> = null
+  private users: User[] = []
 
   async persist (user: User): Promise<void> {
     this.mockPersist(user)
   }
 
-  assertPersistHasBeenCalledWith (user: User) {
-    expect(this.mockPersist).toHaveBeenCalledWith(user)
+  async find (id: Id): Promise<Nullable<User>> {
+    this.mockFind(id)
+    return this.user
   }
 
-  assertFindHasBeenCalledWith (id: Id) {
-    expect(this.mockFind).toHaveBeenCalledWith(id)
+  async search (criteria: Criteria): Promise<User[]> {
+    this.mockSearch(criteria)
+    return this.users
   }
 
-  assertSearchHasBeenCalledWith (criteria: Criteria) {
-    expect(this.mockSearch).toHaveBeenCalledWith(criteria)
+  returnOnFind (user: Nullable<User>): void {
+    this.user = user
+  }
+
+  returnOnSearch (users: User[]): void {
+    this.users = users
+  }
+
+  assertLastPersistedUserIs (expected: User): void {
+    expect(this.mockPersist).toHaveBeenLastCalledWith(expected)
+  }
+
+  lastPersistedUser (): User {
+    const lastUser = this.mockPersist.mock.calls[this.mockPersist.mock.calls.length - 1]?.[0]
+    expect(lastUser).toBeDefined()
+    return lastUser
+  }
+
+  assertFindHasBeenCalledWith (expected: Id): void {
+    expect(this.mockFind).toHaveBeenCalledWith(expected)
+  }
+
+  assertSearchHasBeenCalledWith (expected: Criteria): void {
+    expect(this.mockSearch).toHaveBeenCalledWith(expected)
   }
 }

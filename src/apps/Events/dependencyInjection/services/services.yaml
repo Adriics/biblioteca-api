@@ -1,4 +1,0 @@
-imports:
-    - { resource: ./Events/services.yaml }
-    - { resource: ./Shared/services.yaml }
-    - { resource: ./Apps/Services.yaml }

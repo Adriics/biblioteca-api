@@ -1,7 +1,7 @@
 import { AggregateRoot } from '@Shared/domain/AggregateRoot'
 import { Nullable } from '@Shared/domain/Nullable'
-import { ValueObject } from '@Shared/domain/ValueObjects/ValueObject'
-import { mockFn } from '../../mockUtils'
+import { ValueObject } from '@Shared/domain/ValueObject'
+import { mockFn } from '../../../mockUtils'
 
 export class RepositoryMock<T extends AggregateRoot, I extends ValueObject<string>> {
   private mockSave = mockFn()

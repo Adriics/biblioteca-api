@@ -1,3 +1,3 @@
-import { SharedUserId } from '@Shared/domain/SharedValueObjects/User/SharedUserId'
+import { SharedBookId } from "@Shared/domain/SharedValueObjects/Book/SharedBookId";
 
-export class Id extends SharedUserId {}
+export class Id extends SharedBookId { }

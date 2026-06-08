@@ -1,13 +1,19 @@
-import express, { Express, Router } from 'express'
+import express, { type Express, Router } from 'express'
 import cors from 'cors'
 import bodyParser from 'body-parser'
 import helmet from 'helmet'
 import compress from 'compression'
-import { Server as HTTPServer } from 'http'
-import { registerRoutes } from './routes'
+import { createServer } from 'http'
+import type { Server as HTTPServer } from 'http'
+import { registerRoutes } from './routes/http'
+import { registerSocketRoutes } from './routes/socket'
+import { Server as IOServer } from 'socket.io'
+import DI from './dependencyInjection/DI'
+import type { TokenDecoder } from '@Shared/domain/TokenDecoder/TokenDecoder'
 
 export class Server {
   private express: Express
+  private io: IOServer
   private httpServer?: HTTPServer
   private router: Router
   private port: number = Number(process.env.PORT)
@@ -24,6 +30,8 @@ export class Server {
     this.express.use(cors())
     this.router = Router()
 
+    this.io = new IOServer()
+
     this.startRoutes()
   }
 
@@ -35,9 +43,17 @@ export class Server {
 
   start (): Promise<void> {
     return new Promise(resolve => {
-      this.httpServer = this.express.listen(this.port, () => {
+      const httpServer = createServer(this.express)
+      this.httpServer = httpServer
+
+      this.io.attach(httpServer)
+
+      const tokenDecoder = DI.getInstance().resolve<TokenDecoder>('Shared.TokenDecoder')
+      registerSocketRoutes(this.io, tokenDecoder)
+
+      httpServer.listen(this.port, () => {
         console.info(
-                `  Gathered Core Backend is running at http://localhost:${this.port} in ${this.express.get('env')} mode`
+          `  API Core Backend is running at http://localhost:${this.port} in ${this.express.get('env')} mode`
         )
         console.info('  Press CTRL-C to stop\n')
         resolve()

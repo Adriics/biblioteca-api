@@ -1,13 +1,14 @@
-import _ from 'lodash'
-
 export class SlugFactory {
   static create (value: string): string {
-    return _.kebabCase(this.removeUnwantedCharacters(value))
-  }
+    const slug = value
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/_/g, '-')
+      .replace(/[^a-z0-9-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
 
-  private static removeUnwantedCharacters (input: string): string {
-    const unwantedCharsRegex = /[^a-zA-Z0-9\s]/g
-
-    return input.replace(unwantedCharsRegex, '')
+    return slug || 'slug'
   }
 }

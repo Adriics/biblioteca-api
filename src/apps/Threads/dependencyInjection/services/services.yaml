@@ -1,4 +1,0 @@
-imports:
-    - { resource: ./Threads/services.yaml }
-    - { resource: ./Shared/services.yaml }
-    - { resource: ./Apps/Services.yaml }

@@ -14,32 +14,11 @@ services:
   Shared.CommandBus:
     class: 'src/Contexts/Shared/infrastructure/CommandBus/CommandBus'
     arguments: ['@Shared.CommandBus.CommandHandlerInformation']
-  
+
   Shared.ORM.DataSourceOptions:
     factory:
       class: src/Contexts/Core/Shared/infrastructure/persistence/typeorm/TypeOrmConfigFactory
       method: "create"
-  
-  Shared.Stripe.ClientFactory:
-    factory:
-      class: src/Contexts/Core/Shared/infrastructure/Stripe/StripeClientFactory
-      method: "create"
-  
-  Shared.Stripe.HttpSessionRepository:
-    class: src/Contexts/Core/Shared/infrastructure/Stripe/HttpSessionRepository
-    arguments: ['@Shared.Stripe.ClientFactory']
-
-  Shared.SyncEventBus:
-    class: src/Contexts/Shared/infrastructure/EventBus/InMemory/InMemoryAsyncEventBus
-
-  Shared.EventBus.Config:
-    factory:
-      class: src/Contexts/Shared/infrastructure/EventBus/AWS/AWSEventBusConfigFactory
-      method: 'createConfig'
-
-  Shared.EventBus:
-    class: src/Contexts/Shared/infrastructure/EventBus/AWS/AWSEventBus
-    arguments: ['@Shared.EventBus.Config']
 
   Shared.ORM.Connection:
     factory:
@@ -55,3 +34,36 @@ services:
   Shared.TokenDecoder:
     arguments: ['@Shared.TokenDecoder.ConfigFactory']
     class: src/Contexts/Shared/infrastructure/TokenDecoder/JwtTokenDecoder
+
+  Shared.FileSystem.ConfigFactory:
+    factory:
+      class: src/Contexts/Shared/infrastructure/fileSystem/S3FileSystemConfigFactory
+      method: 'create'
+
+  Shared.FileSystem:
+    class: src/Contexts/Shared/infrastructure/fileSystem/S3FileSystem
+    arguments: ['@Shared.FileSystem.ConfigFactory']
+
+  Shared.GetPresignedUploadUrl.PresignedUploadUrlGetter:
+    class: src/Contexts/Shared/application/GetPresignedUploadUrl/PresignedUploadUrlGetter
+    arguments: ['@Shared.FileSystem']
+
+  Shared.GetPresignedUploadUrl.GetPresignedUploadUrlQueryHandler:
+    class: src/Contexts/Shared/application/GetPresignedUploadUrl/GetPresignedUploadUrlQueryHandler
+    arguments: ['@Shared.GetPresignedUploadUrl.PresignedUploadUrlGetter']
+    tags:
+      - { name: "queryHandler" }
+
+  Shared.GetSignedReadUrl.SignedReadUrlGetter:
+    class: src/Contexts/Shared/application/GetSignedReadUrl/SignedReadUrlGetter
+    arguments: ['@Shared.FileSystem']
+
+  Shared.GetSignedReadUrl.GetSignedReadUrlQueryHandler:
+    class: src/Contexts/Shared/application/GetSignedReadUrl/GetSignedReadUrlQueryHandler
+    arguments: ['@Shared.GetSignedReadUrl.SignedReadUrlGetter']
+    tags:
+      - { name: "queryHandler" }
+
+  Shared.TokenGenerator:
+    class: src/Contexts/Shared/infrastructure/TokenGenerator/JwtTokenGenerator
+    arguments: ['%env(JWT_SECRET)%']

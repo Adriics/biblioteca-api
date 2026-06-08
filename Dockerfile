@@ -1,4 +1,4 @@
-# Tacter docker image
+# Docker image
 FROM node:22.9.0
 
 WORKDIR /app

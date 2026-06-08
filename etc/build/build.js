@@ -6,16 +6,16 @@ const cleanDist = () => {
   const distPath = path.resolve(__dirname, '../../dist')
   if (fs.existsSync(distPath)) {
     fs.rmSync(distPath, { recursive: true, force: true })
-    console.log("✔️  Cleaned 'dist' directory.")
+    console.log("Cleaned 'dist' directory.")
   }
 }
 
 const compileTS = () => {
   try {
     execSync('tsc -p tsconfig.prod.json && resolve-tspaths -p tsconfig.prod.json -s ./src -o ./dist/src', { stdio: 'inherit' })
-    console.log('✔️  TypeScript compiled successfully.')
+    console.log('TypeScript compiled successfully.')
   } catch (error) {
-    console.error('❌  TypeScript compilation failed.')
+    console.error('TypeScript compilation failed.')
     process.exit(1)
   }
 }
@@ -46,7 +46,7 @@ const copyFiles = (patterns, srcDir, destDir) => {
 
     // Copy the file
     fs.copyFileSync(file, destPath)
-    console.log(`✔️  Copied: ${relativePath}`)
+    console.log(`Copied: ${relativePath}`)
   })
 }
 

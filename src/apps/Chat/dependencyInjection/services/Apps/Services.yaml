@@ -1,3 +1,0 @@
-services:
-  Apps.Chat.Controllers.HealthGetController:
-    class: src/apps/Chat/controllers/API/HealthGetController

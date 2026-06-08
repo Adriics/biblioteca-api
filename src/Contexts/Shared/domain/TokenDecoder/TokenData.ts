@@ -1,4 +1,3 @@
 export type TokenData = {
-    id: string,
-    communityId: string
+    id: string
 }

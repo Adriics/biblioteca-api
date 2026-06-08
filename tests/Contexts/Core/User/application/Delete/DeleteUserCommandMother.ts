@@ -1,15 +1,12 @@
 import { DeleteUserCommand } from '@Core/User/application/Delete/DeleteUserCommand'
-import { User } from '@Core/User/domain/User'
+import { UuidMother } from '@Tests/Contexts/Shared/domain/UuidMother'
 
 export class DeleteUserCommandMother {
-  static delete (id: string, communityId: string): DeleteUserCommand {
-    return new DeleteUserCommand(id, communityId)
+  static create (params?: Partial<DeleteUserCommand>): DeleteUserCommand {
+    return new DeleteUserCommand(params?.id ?? UuidMother.random())
   }
 
-  static fromAggregate (user: User): DeleteUserCommand {
-    return this.delete(
-      user.id.valueOf(),
-      user.communityId.valueOf()
-    )
+  static random (): DeleteUserCommand {
+    return this.create()
   }
 }

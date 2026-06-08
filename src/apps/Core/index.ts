@@ -1,18 +1,14 @@
 import './env/loadEnv'
 import DI from './dependencyInjection/DI'
 import { Server } from './server'
-import { Worker } from './worker'
 
 let application: Server
-let worker: Worker
 const di = DI.getInstance()
 
 export const starter = async () => {
   await di.initialize()
   application = new Server()
-  worker = new Worker()
   await application.start()
-  await worker.start()
 }
 
 try {

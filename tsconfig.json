@@ -27,41 +27,14 @@
       "@Tests/*": [
         "tests/*"
       ],
+      "@Tests/Contexts/Shared/*": [
+        "tests/Contexts/Shared/*"
+      ],
+      "@Tests/Contexts/Core/*": [
+        "tests/Contexts/Core/*"
+      ],
       "@Core/*": [
         "src/Contexts/Core/*"
-      ],
-      "@Events/*": [
-        "src/Contexts/Events/*"
-      ],
-      "@Course/*": [
-        "src/Contexts/Course/*"
-      ],
-      "@Posts/*": [
-        "src/Contexts/Posts/*"
-      ],
-      "@Marketplace/*": [
-        "src/Contexts/Marketplace/*"
-      ],
-      "@Chat/*": [
-        "src/Contexts/Chat/*"
-      ],
-      "@Projects/*": [
-        "src/Contexts/Projects/*"
-      ],
-      "@Media/*": [
-        "src/Contexts/Media/*"
-      ],
-      "@Threads/*": [
-        "src/Contexts/Threads/*"
-      ],
-      "@Stripe/*": [
-        "src/Contexts/Stripe/*"
-      ],
-      "@Auth/*": [
-        "src/Contexts/Auth/*"
-      ],
-       "@Metrics/*": [
-        "src/Contexts/Metrics/*"
       ],
     }
   },

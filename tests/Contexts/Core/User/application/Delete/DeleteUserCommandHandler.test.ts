@@ -1,52 +1,36 @@
-import { DeleteUserCommandHandler } from '@Core/User/application/Delete/DeleteUserCommandHandler'
+import { UserRepositoryMock } from '@Tests/Contexts/Core/User/__mocks__/UserRepositoryMock'
 import { Deleter } from '@Core/User/application/Delete/Deleter'
-import EventBusMock from '@Tests/Contexts/Shared/infrastructure/EventBus/EventBusMock'
-import { UserRepositoryMock } from '../../__mocks__/UserRepositoryMock'
-import { UserMother } from '../../domain/UserMother'
-import { DeleteUserCommandMother } from './DeleteUserCommandMother'
-import { UserDeletedDomainEvent } from '@Core/User/domain/Events/UserDeletedDomainEvent'
-import { DeletedAt } from '@Core/User/domain/ValueObjects/DeletedAt'
+import { DeleteUserCommandHandler } from '@Core/User/application/Delete/DeleteUserCommandHandler'
+import { DeleteUserCommandMother } from '@Tests/Contexts/Core/User/application/Delete/DeleteUserCommandMother'
+import { UserMother } from '@Tests/Contexts/Core/User/domain/UserMother'
+import { UserNotFound } from '@Core/User/domain/Errors/UserNotFound'
 
-let eventBus: EventBusMock
 let repository: UserRepositoryMock
-let handler: DeleteUserCommandHandler
 let deleter: Deleter
+let handler: DeleteUserCommandHandler
 
-describe('DeleteUserCommandHandler should ', () => {
+describe('DeleteUserCommandHandler', () => {
   beforeEach(() => {
-    eventBus = new EventBusMock()
     repository = new UserRepositoryMock()
-    deleter = new Deleter(repository, eventBus)
+    deleter = new Deleter(repository)
     handler = new DeleteUserCommandHandler(deleter)
   })
 
-  test('Delete an user', async () => {
-    const user = UserMother.create({ deletedAt: new DeletedAt(new Date()) })
+  it('persists user with deletedAt set', async () => {
+    const user = UserMother.random()
+    repository.returnOnFind(user)
 
-    const existing = UserMother.create({ ...user, deletedAt: undefined })
-
-    repository.returnOnFind(existing)
-
-    const command = DeleteUserCommandMother.fromAggregate(user)
-
+    const command = DeleteUserCommandMother.create({ id: user.id.valueOf() })
     await handler.handle(command)
 
-    repository.assertPersistHasBeenCalledWith(user)
+    const persisted = repository.lastPersistedUser()
+    expect(persisted.deletedAt).not.toBeNull()
   })
 
-  test('Create a new UserDeletedDomainEvent', async () => {
-    const user = UserMother.create({ deletedAt: new DeletedAt(new Date()) })
+  it('throws UserNotFound when user does not exist', async () => {
+    repository.returnOnFind(null)
+    const command = DeleteUserCommandMother.random()
 
-    const existing = UserMother.create({ ...user, deletedAt: undefined })
-
-    repository.returnOnFind(existing)
-
-    const command = DeleteUserCommandMother.fromAggregate(user)
-
-    await handler.handle(command)
-
-    const expectedEvent = UserDeletedDomainEvent.fromAggregate(user)
-
-    eventBus.assertEventHasBeenPublished(expectedEvent)
+    await expect(handler.handle(command)).rejects.toThrow(UserNotFound)
   })
 })

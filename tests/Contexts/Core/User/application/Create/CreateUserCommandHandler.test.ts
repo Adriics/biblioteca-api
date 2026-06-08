@@ -1,67 +1,69 @@
-import { CreateUserCommandHandler } from '@Core/User/application/Create/CreateUserCommandHandler'
+import { UserRepositoryMock } from '@Tests/Contexts/Core/User/__mocks__/UserRepositoryMock'
 import { Creator } from '@Core/User/application/Create/Creator'
-import EventBusMock from '@Tests/Contexts/Shared/infrastructure/EventBus/EventBusMock'
-import { UserRepositoryMock } from '../../__mocks__/UserRepositoryMock'
-import { UserMother } from '../../domain/UserMother'
-import { CreateUserCommandMother } from './CreateUserCommandMother'
+import { CreateUserCommandHandler } from '@Core/User/application/Create/CreateUserCommandHandler'
+import { CreateUserCommandMother } from '@Tests/Contexts/Core/User/application/Create/CreateUserCommandMother'
+import { UuidMother } from '@Tests/Contexts/Shared/domain/UuidMother'
+import { UserMother } from '@Tests/Contexts/Core/User/domain/UserMother'
 import { UserAlreadyExistsById } from '@Core/User/domain/Errors/UserAlreadyExistsById'
-import { UserCreatedDomainEvent } from '@Core/User/domain/Events/UserCreatedDomainEvent'
-import { UserAlreadyExistsByEmail } from '@Core/User/domain/Errors/UserAlreadyExistsBySuffix'
+import { UserAlreadyExistsByEmail } from '@Core/User/domain/Errors/UserAlreadyExistsByEmail'
 
-let eventBus: EventBusMock
 let repository: UserRepositoryMock
-let handler: CreateUserCommandHandler
 let creator: Creator
+let handler: CreateUserCommandHandler
 
-describe('CreateUserCommandHandler should ', () => {
+describe('CreateUserCommandHandler', () => {
   beforeEach(() => {
-    eventBus = new EventBusMock()
     repository = new UserRepositoryMock()
-    creator = new Creator(repository, eventBus)
+    creator = new Creator(repository)
     handler = new CreateUserCommandHandler(creator)
   })
 
-  test('Create a new user', async () => {
-    const user = UserMother.random()
+  it('persists a new user with id, name, email and password', async () => {
+    repository.returnOnFind(null)
+    repository.returnOnSearch([])
 
-    const command = CreateUserCommandMother.fromAggregate(user)
-
+    const command = CreateUserCommandMother.create()
     await handler.handle(command)
 
-    repository.assertPersistHasBeenCalledWith(user)
+    const persisted = repository.lastPersistedUser()
+    expect(persisted.id.valueOf()).toBe(command.id)
+    expect(persisted.name.valueOf()).toBe(command.name)
+    expect(persisted.email.valueOf()).toBe(command.email)
+    expect(persisted.password.valueOf()).toBe(command.password)
   })
 
-  test('Fail if a user with the same id already exists', async () => {
-    const user = UserMother.random()
-    const existingUser = UserMother.create({ id: user.id, username: user.username })
+  it('builds username from name and id prefix', async () => {
+    repository.returnOnFind(null)
+    repository.returnOnSearch([])
 
-    const command = CreateUserCommandMother.fromAggregate(user)
-
-    repository.returnOnFind(existingUser)
-
-    expect(handler.handle(command)).rejects.toThrow(UserAlreadyExistsById)
-  })
-
-  test('Fail if a user with the same suffix already exists', async () => {
-    const user = UserMother.random()
-    const existingUser = UserMother.create({ email: user.email, username: user.username })
-
-    const command = CreateUserCommandMother.fromAggregate(user)
-
-    repository.returnOnSearch([existingUser])
-
-    expect(handler.handle(command)).rejects.toThrow(UserAlreadyExistsByEmail)
-  })
-
-  test('Create a new UserCreatedDomainEvent', async () => {
-    const user = UserMother.random()
-
-    const command = CreateUserCommandMother.fromAggregate(user)
-
+    const id = UuidMother.random()
+    const command = CreateUserCommandMother.create({
+      id,
+      name: 'Jane Doe'
+    })
     await handler.handle(command)
 
-    const expectedEvent = UserCreatedDomainEvent.fromAggregate(user)
+    const persisted = repository.lastPersistedUser()
+    expect(persisted.username.valueOf()).toMatch(/jane-doe-/)
+  })
 
-    eventBus.assertEventHasBeenPublished(expectedEvent)
+  it('throws UserAlreadyExistsById when id already exists', async () => {
+    const existing = UserMother.random()
+    repository.returnOnFind(existing)
+    repository.returnOnSearch([])
+
+    const command = CreateUserCommandMother.create({ id: existing.id.valueOf() })
+
+    await expect(handler.handle(command)).rejects.toThrow(UserAlreadyExistsById)
+  })
+
+  it('throws UserAlreadyExistsByEmail when email already exists', async () => {
+    repository.returnOnFind(null)
+    const existing = UserMother.random()
+    repository.returnOnSearch([existing])
+
+    const command = CreateUserCommandMother.create({ email: existing.email.valueOf() })
+
+    await expect(handler.handle(command)).rejects.toThrow(UserAlreadyExistsByEmail)
   })
 })
